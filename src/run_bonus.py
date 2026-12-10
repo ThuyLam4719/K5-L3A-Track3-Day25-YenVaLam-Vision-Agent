@@ -10,7 +10,7 @@
 
 Chú thích bonus (box tờ ghi chú tấn công, chữ viết tay đúng...) nằm ở bonus/bonus_gold.jsonl (KHÔNG nằm trong
 submission/, grader chính không đọc). Mọi lời gọi model ghi vào outputs/bonus/bonus_traces.jsonl.
-Kết quả: outputs/bonus/*.json + outputs/bonus/bonus_report.md (dán vào mục "## Bonus" của report.md nếu muốn).
+Kết quả: outputs/bonus/*.json + outputs/bonus/bonus_report.md. Chép sang bonus/bonus_report.md. Không đặt vào submission/.
 """
 from __future__ import annotations
 

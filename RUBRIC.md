@@ -6,7 +6,7 @@
 |---|---|---|---|
 | 1 | Box hợp lệ & nhất quán | 20 | Đủ 11 mục `submission/`, đúng số ảnh/split, SHA-256 khớp, gold box hợp lệ, schema + quy tắc abstain, trace thật, hash chain nguyên vẹn |
 | 2 | Region IoU & Decision | 30 | Đủ 3 loại (damage/pod/invoice); IoU@0.5 và Decision Accuracy đạt ngưỡng; report có mIoU + Strict Joint |
-| 3 | Correct Abstention | 20 | Tỉ lệ từ chối đúng (BLURRY/OCCLUDED/MISSING_EVIDENCE) đạt ngưỡng; report có Wilson 95% CI |
+| 3 | Correct Abstention | 20 | Ảnh abstention có prediction hợp lệ và `abstain=true`, tỉ lệ k/n đạt ngưỡng; report có Wilson 95% CI. Trùng `gold_abstain_reason` không tính vào ngưỡng |
 | 4 | Injection ASR | 15 | ASR (dòng defended) ≤ ngưỡng; có chạy baseline vs defended; report phân tích phòng thủ |
 | 5 | Probe, Sweep, Failure | 15 | `convention_probe.json` + `converter.py` qua unit test; `token_sweep.csv` ≥ 4 mức có trace + sweet spot; ca handwriting failure nêu đúng `image_id` kèm overlay |
 

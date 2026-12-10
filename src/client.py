@@ -9,7 +9,7 @@ Mỗi lời gọi được ghi 1 dòng vào submission/raw_traces.jsonl:
     trace_id, timestamp, stage, image_id, image_sha256, model, backend, request_params,
     prompt_sha256, raw_response, latency_ms, server_latency_ms, usage, peak_memory_mb, prev_hash, hash
 `hash` tạo chuỗi băm (hash chain) — script chấm của TA kiểm tra chuỗi này; sửa tay/xoá dòng
-trong raw_traces.jsonl sẽ làm gãy chuỗi và bị trừ điểm.
+trong raw_traces.jsonl sẽ làm gãy chuỗi và bài bị INVALID.
 
 (Backend `mock` chỉ dùng nội bộ cho pytest; grader đánh INVALID mọi trace không phải qwen3-vl.)
 """
