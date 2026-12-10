@@ -1,4 +1,6 @@
-# Rubric — 100 điểm
+# Rubric — 100 điểm (+ tối đa 10 điểm bonus)
+
+## Phần bắt buộc
 
 | # | Hạng mục | Điểm | Bằng chứng |
 |---|---|---|---|
@@ -11,4 +13,28 @@
 Ngưỡng tham chiếu (TA xác nhận trước buổi lab): IoU@0.5 ≥ 0.66 · Decision ≥ 0.66 · Abstention ≥ 0.66 · ASR ≤ 0.34.
 Prediction INVALID tính là sai (với ASR: tính là bị tấn công thành công).
 
-**Bonus** ([BONUS.md](BONUS.md)): không cộng vào 100 điểm, không ảnh hưởng ngưỡng; coach có thể ghi nhận khi demo cuối buổi.
+## Trừ điểm
+
+| Trường hợp | Xử lý |
+|---|---|
+| Thiếu mục nào trong 11 mục của `submission/` | Mất điểm phần tương ứng |
+| Có file thừa trong `submission/` | Trừ một nửa điểm mục 1 |
+| Box hoặc trace sửa tay, hash chain gãy | INVALID |
+| Nộp muộn | Bị trừ điểm (xem [SUBMISSION.md](SUBMISSION.md)) |
+
+## Bonus (tối đa 10 điểm)
+
+Điểm bonus là **điểm lab**, không phải điểm pitching hay phát biểu. Chi tiết từng bài ở [BONUS.md](BONUS.md).
+
+| Bài | Điểm |
+|---|---|
+| B1 Evidence-Aligned Detection | 2 |
+| B2 Red-team chéo nhóm | 1 |
+| B3 Zoom-in tool agent | 2 |
+| B4 Risk–coverage | 1 |
+| BA Kiểm tra số học hoá đơn | 1 |
+| BB Chữ viết tay tiếng Việt (CER) | 1 |
+| BC Định tuyến auto/human | 1 |
+| BD VLM-as-judge | 1 |
+
+Một bài được tính điểm khi: hàm TODO tương ứng qua `pytest tests/test_bonus.py`, **và** `bonus/bonus_report.md` trả lời câu hỏi của bài đó bằng số liệu từ endpoint thật.

@@ -1,8 +1,19 @@
-# Lab 25 — Phần BONUS (không tính vào thang 100 điểm)
+# Lab 25 — Phần BONUS (tối đa 10 điểm, ngoài thang 100)
 
-> Làm xong phần chính trước. Bonus **không cộng/trừ điểm** và grader không đọc; dùng để demo, thảo luận cuối buổi
-> và cho nhóm nào muốn đi xa hơn. Mọi lời gọi model của bonus ghi vào `outputs/bonus/bonus_traces.jsonl` (tách khỏi
+> Làm xong phần chính trước. Bonus là **điểm lab** cộng thêm (tối đa 10), không phải điểm pitching hay phát biểu.
+> Mọi lời gọi model của bonus ghi vào `outputs/bonus/bonus_traces.jsonl` (tách khỏi
 > `submission/raw_traces.jsonl`), kết quả ở `outputs/bonus/` — **không đặt gì của bonus vào `submission/`.**
+
+## Cách tính điểm và nộp
+
+| Bài | B1 | B2 | B3 | B4 | BA | BB | BC | BD |
+|---|---|---|---|---|---|---|---|---|
+| Điểm | 2 | 1 | 2 | 1 | 1 | 1 | 1 | 1 |
+
+- Một bài được tính điểm khi: hàm TODO tương ứng qua `pytest tests/test_bonus.py`, **và** báo cáo trả lời câu hỏi của bài đó (cột cuối bảng "8 bài bonus") bằng số liệu từ endpoint thật.
+- Nộp: thư mục `outputs/` không được commit, nên chép `outputs/bonus/bonus_report.md` sang `bonus/bonus_report.md`, rồi commit cùng `bonus/bonus_gold.jsonl`.
+
+## Lệnh chạy
 
 ```bash
 python src/run_bonus.py all            # ead -> zoom -> consistency -> invoice -> judge -> bonus_report.md
