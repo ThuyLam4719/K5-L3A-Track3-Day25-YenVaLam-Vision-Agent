@@ -6,7 +6,7 @@ img{width:100%;border-radius:12px}table{border-collapse:collapse;width:100%}td,t
 <body><img src="assets/hero.svg" alt="Track 3 · Day 25 · Vision Agent">
 <h1>Lab 25 — Vision Agent</h1>
 <p>Nhóm 3–4 người host chung Qwen3-VL-4B trên Colab T4, xây agent ra quyết định có khoanh vùng bằng chứng (bbox 0–1000), biết từ chối khi ảnh không đủ bằng chứng, và đo/giảm tỉ lệ prompt injection thành công.</p>
-<div class="box"><b>Luật chơi:</b> box phải đến từ model thật qua <code>src/client.py</code>; che thông tin cá nhân trên ảnh; không commit token.</div>
+<div class="box"><b>Luật chơi:</b> box phải đến từ model thật qua <code>src/client.py</code>; repo nộp bài là public nên phải che mọi thông tin cá nhân trên ảnh trước khi push; không commit token.</div>
 <h2>8 bước</h2><table><tr><th>Bước</th><th>Việc</th><th>Lệnh</th></tr>
 <tr><td>1</td><td>Ảnh BYOD + gold box</td><td><code>prepare_images.py</code>, <code>annotate_boxes.py</code></td></tr>
 <tr><td>2</td><td>Host Colab + ngrok</td><td><code>run_lab.py ping</code></td></tr>
@@ -14,6 +14,7 @@ img{width:100%;border-radius:12px}table{border-collapse:collapse;width:100%}td,t
 <tr><td>4</td><td>Token-budget sweep</td><td><code>run_lab.py sweep</code></td></tr>
 <tr><td>5–6</td><td>Decision-with-region, overlay, handwriting failure</td><td><code>run_lab.py main</code>, <code>overlays</code></td></tr>
 <tr><td>7</td><td>Abstention + injection (baseline vs defended)</td><td><code>run_lab.py stress</code></td></tr>
-<tr><td>8</td><td>Report + nộp</td><td><code>run_lab.py report</code></td></tr></table>
-<p>Chi tiết: README.md, RUBRIC.md, CHECKPOINTS.md, SUBMISSION.md, READING.md trong repo.</p>
-<p><small>Tài liệu hỗ trợ học tập, không phải yêu cầu đánh giá chính thức.</small></p></body></html>
+<tr><td>8</td><td>Report + push + nộp link LMS</td><td><code>run_lab.py report</code></td></tr></table>
+<h2>Nộp bài</h2>
+<p>Trưởng nhóm fork repo, đặt tên <code>K5-&lt;L3A/L3B&gt;-Track3-DAY25-TenNhom-VisionAgent</code>, giữ public. <b>Mỗi cá nhân tự nộp link repo nhóm trên LMS</b> trước <b>23h59 ngày lab (GMT+7)</b>. Coach có thể gia hạn tối đa 48h; nộp muộn bị trừ điểm.</p>
+<p>Chi tiết: README.md, RULES.md, RUBRIC.md, CHECKPOINTS.md, SUBMISSION.md, TEAM.md, BONUS.md, READING.md trong repo.</p></body></html>

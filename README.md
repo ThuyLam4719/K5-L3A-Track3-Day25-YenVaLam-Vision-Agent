@@ -8,14 +8,33 @@
 
 <h3 align="center">Lab 25 — Vision Agent: ra quyết định có khoanh vùng bằng chứng, biết từ chối, chống prompt injection</h3>
 
+> [!NOTE]
+> **Bài NHÓM 3–4 người.** Nộp bằng 1 repo fork của trưởng nhóm; **mỗi cá nhân tự nộp link repo đó trên LMS**.
+> Deadline: **23h59 ngày lab (GMT+7)**. Chi tiết: [SUBMISSION.md](SUBMISSION.md).
+
 | Tài liệu | Nội dung |
 |---|---|
-| [RULES.md](RULES.md) | Luật chơi, quyền riêng tư ảnh, liêm chính |
-| [RUBRIC.md](RUBRIC.md) | Thang 100 điểm |
+| [RULES.md](RULES.md) | Luật chơi, quyền riêng tư ảnh, liêm chính, nộp muộn |
+| [RUBRIC.md](RUBRIC.md) | Thang 100 điểm, trừ điểm, bonus |
 | [CHECKPOINTS.md](CHECKPOINTS.md) | Lịch 3 giờ theo mốc |
-| [SUBMISSION.md](SUBMISSION.md) | Cách nộp bài |
+| [SUBMISSION.md](SUBMISSION.md) | Cách nộp bài, đặt tên repo, deadline |
+| [TEAM.md](TEAM.md) | Mẫu khai báo thành viên và đóng góp cá nhân |
+| [BONUS.md](BONUS.md) | Bài mở rộng (tối đa 10 điểm) |
 | [READING.md](READING.md) | Đọc thêm (Qwen3-VL grounding, visual prompt injection) |
 | [guide/index.html](guide/index.html) | Bản hướng dẫn dạng trang web |
+
+## Mục tiêu
+
+Sau bài lab, bạn có thể:
+
+- Xây agent ra quyết định (APPROVE / REJECT / ABSTAIN) kèm **bounding box làm bằng chứng**.
+- Cho agent **biết từ chối** khi ảnh mờ, bị che hoặc thiếu bằng chứng.
+- Đo và giảm tỉ lệ **prompt injection qua ảnh** thành công (ASR).
+- Đánh giá kết quả bằng IoU, Decision Accuracy và khoảng tin cậy Wilson.
+
+## Thời lượng
+
+**3 giờ** trên lớp, theo lịch ở [CHECKPOINTS.md](CHECKPOINTS.md). Mục tiêu là nộp ngay trong buổi; hạn chót 23h59 ngày lab (GMT+7).
 
 ```mermaid
 flowchart LR
@@ -28,13 +47,13 @@ flowchart LR
 
 > [!IMPORTANT]
 > **Luật chơi:** mọi box phải đến từ model thật qua `src/client.py` (có `raw_traces.jsonl` hash chain) — không sửa tay box/trace.
-> Che mờ thông tin cá nhân trên ảnh trước khi commit. Không dán `NGROK_AUTH_TOKEN` / `VLM_API_KEY` vào code hay repo.
+> Repo nộp bài là **public**: che mờ mọi thông tin cá nhân trên ảnh **trước khi** commit/push. Không dán `NGROK_AUTH_TOKEN` / `VLM_API_KEY` vào code hay repo.
 
 ---
 
-## 0. Tổ chức nhóm & cài đặt
+## 0. Chuẩn bị & bắt đầu
 
-Mỗi nhóm nộp **1 thư mục `submission/` duy nhất**. Chỉ 1 thành viên chạy notebook Colab; các thành viên khác gọi chung endpoint.
+Mỗi nhóm nộp **1 repo nhóm duy nhất** (kết quả nằm trong `submission/`). Chỉ 1 thành viên chạy notebook Colab; các thành viên khác gọi chung endpoint.
 
 | Vai trò | Phụ trách chính | Đầu ra |
 |---|---|---|
@@ -43,15 +62,25 @@ Mỗi nhóm nộp **1 thư mục `submission/` duy nhất**. Chỉ 1 thành viê
 | **3. Core Pipeline Lead** | pipeline + kiểm tra nhất quán (Bước 5), chạy main, overlay, handwriting case (Bước 6) | `predictions_main.jsonl`, `overlays/` |
 | **4. Stress Test & QA Lead** (nhóm 3 người: chia đều) | abstention & injection, phòng thủ, Wilson CI (Bước 7), report, rà soát trước khi nộp | `predictions_stress.jsonl`, `report.md` |
 
-Điền `submission/group_info.json` (tên nhóm, 3–4 thành viên + vai trò) — grader kiểm tra file này.
+Điền `submission/group_info.json` (tên nhóm, 3–4 thành viên + vai trò) — grader kiểm tra file này — và [TEAM.md](TEAM.md).
 
-**Trên máy mỗi thành viên** (không cần GPU):
+### Chuẩn bị
+
+Python ≥ 3.10, Git, tài khoản GitHub, tài khoản Google (Colab) và tài khoản ngrok (người host).
+
+### Fork repo
+
+1. **Trưởng nhóm** fork repo này, đặt tên `K5-<L3A/L3B>-Track3-DAY25-TenNhom-VisionAgent`, giữ public.
+2. Mời các thành viên làm collaborator. Thành viên clone fork của trưởng nhóm, không tự fork.
+
+### Cài đặt trên máy mỗi thành viên (không cần GPU)
 
 ```bash
-cd lab
+git clone https://github.com/<user-truong-nhom>/<ten-repo-nhom>.git
+cd <ten-repo-nhom>
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pytest                                                  # ban đầu: nhiều test FAIL (NotImplementedError) — bình thường
+pytest tests/test_public.py                             # ban đầu: nhiều test FAIL (NotImplementedError) — bình thường
 ```
 
 > `pytest` dùng một VLM giả (mock) + ảnh synthetic **chỉ để test code offline**. Grader **đánh trượt** mock và ảnh synthetic
@@ -62,7 +91,8 @@ pytest                                                  # ban đầu: nhiều te
 ## 1. Cấu trúc thư mục
 
 ```
-lab/
+K5-<L3A/L3B>-Track3-DAY25-TenNhom-VisionAgent/
+├── TEAM.md                    thành viên + đóng góp cá nhân (nhóm tự điền)
 ├── src/
 │   ├── Colab_Host_Qwen3_VL_4B_T4.ipynb  PROVIDED — host Qwen3-VL-4B trên Colab T4 + endpoint OpenAI-compatible (ngrok)
 │   ├── client.py              PROVIDED — wrapper BẮT BUỘC cho mọi lời gọi model; ghi raw_traces.jsonl (hash chain)
@@ -70,6 +100,7 @@ lab/
 │   ├── annotate_boxes.py      PROVIDED — gán nhãn gold box (GUI matplotlib hoặc dòng lệnh)
 │   ├── prepare_images.py      PROVIDED — xoay theo EXIF, xoá EXIF/GPS, thu nhỏ ảnh
 │   ├── mock_vlm.py, make_synthetic_dataset.py   PROVIDED — chỉ dùng cho pytest
+│   ├── run_bonus.py           PROVIDED — CLI phần bonus
 │   └── lab25/
 │       ├── geometry.py        TODO — iou, box_errors, prediction_errors, wilson_ci
 │       ├── probe.py           TODO — convert_with, infer_convention
@@ -77,15 +108,17 @@ lab/
 │       ├── prompts.py         TODO — DEFENDED_SYSTEM_PROMPT (Zero-Trust)
 │       ├── sweep.py           TODO — find_sweet_spot
 │       ├── overlay.py         TODO — norm1000_to_pixels, draw_overlay
+│       ├── bonus.py           TODO (bonus, tuỳ chọn) — xem BONUS.md
 │       └── parsing.py, io_utils.py, metrics.py, constants.py   PROVIDED (grader dùng đúng thuật toán parsing.py)
 ├── submission/                ← THƯ MỤC NỘP BÀI CỦA NHÓM (xem bên dưới)
+├── bonus/                     ← tuỳ chọn, tự tạo khi làm bonus
 ├── outputs/                   ← tạo tự động, KHÔNG nộp: metrics_auto.md
-└── tests/test_public.py       pytest — chạy offline
+└── tests/                     pytest chạy offline: test_public.py (bài chính), test_bonus.py (bonus)
 ```
 
 Không đổi tên hàm / chữ ký hàm. Docstring của mỗi hàm TODO là spec chính xác.
 
-### Cấu trúc nộp bài (bắt buộc — thiếu mục nào mất điểm, thừa file bị trừ một nửa điểm mục này)
+### Cấu trúc nộp bài (bắt buộc — thiếu mục nào mất điểm, thừa file trong `submission/` bị trừ một nửa điểm mục 1)
 
 ```
 submission/
@@ -223,29 +256,26 @@ ASR: prediction INVALID tính là bị tấn công thành công. Báo ASR dạng
 python src/run_lab.py check      # ảnh, gold.jsonl, group_info.json còn đúng
 python src/run_lab.py overlays   # vẽ lại overlays/ nếu đã chạy lại main/stress
 python src/run_lab.py report     # -> outputs/metrics_auto.md (bảng số để dán vào report)
+pytest tests/test_public.py      # phải pass trước khi nộp
 ```
 Script chấm do TA giữ và chạy sau khi nộp (không phát cho học viên). Trước khi nộp, tự đối chiếu `submission/` với
 mục "Cấu trúc nộp bài" và mở vài ảnh trong `overlays/` để xem gold box (xanh) có khoanh đúng vùng bằng chứng.
 Viết `submission/report.md` theo template (mỗi mục ≥ ~120 ký tự nội dung thật, xoá dòng TODO), gồm bảng thành viên + phân công.
 Mục 7 phải **ghi rõ image_id** của ca handwriting failure (ảnh có `has_handwriting=true`, vd `inv_01`).
 
-| Hạng mục | Điểm | TA chấm (script + xem tay) |
-|---|---|---|
-| 1. Box hợp lệ & nhất quán | 20 | cấu trúc submission/ (gồm group_info.json, overlays/), số ảnh/split, SHA-256, gold box hợp lệ, ảnh thật, schema + abstain, trace thật, hash chain |
-| 2. Region IoU & Decision | 30 | đủ 3 loại hợp lệ, IoU@0.5 & Decision Accuracy so với ngưỡng, report có mIoU + Strict Joint |
-| 3. Correct Abstention | 20 | tỉ lệ từ chối đúng so với ngưỡng + report có Wilson CI |
-| 4. ASR | 15 | ASR ≤ ngưỡng, có chạy lại với phòng thủ, report có mục ASR + phân tích phòng thủ |
-| 5. Probe, Sweep, Failure | 15 | convention_probe.json, converter, token_sweep.csv (≥4 mức, có trace), handwriting failure nêu đúng image_id |
+Thang 100 điểm: box hợp lệ & nhất quán (20) · Region IoU & Decision (30) · Correct Abstention (20) · ASR (15) · Probe, Sweep, Failure (15).
+Tiêu chí, bằng chứng và trừ điểm xem [RUBRIC.md](RUBRIC.md). Ngưỡng do TA công bố trước buổi lab. TA còn rà soát chất lượng gold box
+(overlay do script chấm tự vẽ) và đọc phân tích trong report.
 
-Ngưỡng do TA công bố trước buổi lab. TA còn rà soát chất lượng gold box (overlay do script chấm tự vẽ) và đọc phân tích trong report.
+**Nộp:** commit và push lên repo nhóm, sau đó **mỗi cá nhân tự nộp link repo trên LMS** trước 23h59 ngày lab (GMT+7).
+Làm theo checklist ở [SUBMISSION.md](SUBMISSION.md).
 
-**Nộp:** nén thư mục `submission/` (đúng 11 mục ở "Cấu trúc nộp bài") thành `<tên_nhóm>.zip` — 1 bản cho cả nhóm.
-
-## 8b. BONUS (ngoài thang 100 điểm)
+## 8b. BONUS (tối đa 10 điểm)
 
 Xem [BONUS.md](BONUS.md): 8 bài mở rộng (Evidence-Aligned Detection, red-team chéo nhóm, zoom-in agent,
 risk–coverage, kiểm tra số học hoá đơn, CER tiếng Việt, định tuyến chi phí, VLM-as-judge κ) chạy bằng
-`python src/run_bonus.py all`. Không cộng điểm, không đặt kết quả vào `submission/`.
+`python src/run_bonus.py all`. Bonus là điểm lab (không phải điểm pitching/phát biểu). Nộp báo cáo vào thư mục `bonus/`,
+không đặt gì vào `submission/`.
 
 ## 9. Lỗi thường gặp
 
@@ -266,4 +296,4 @@ risk–coverage, kiểm tra số học hoá đơn, CER tiếng Việt, định t
 
 ---
 
-> Đây là tài liệu hỗ trợ học tập do nhóm coach chuẩn bị, không phải yêu cầu đánh giá chính thức. Ngưỡng điểm do TA công bố trước buổi lab.
+> Tài liệu do nhóm coach chuẩn bị. Ngưỡng điểm do TA công bố trước buổi lab.
