@@ -12,10 +12,10 @@
 
 | Thành viên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|
-| TODO | TODO | Infra & Sweep Lead | TODO |
-| TODO | TODO | Data & Probe Lead | TODO |
-| TODO | TODO | Core Pipeline Lead | TODO |
-| TODO | TODO | Stress Test & QA Lead | TODO |
+| Nguyễn Thùy Lam | 2A202603632 | Infra & Sweep Lead | Host Qwen3-VL trên Colab, cấu hình endpoint và kiểm tra `ping`; hoàn thiện `find_sweet_spot`; phụ trách chạy probe, sweep và quản lý trace. |
+|Nguyễn Thị Hải Yến |  2A202603567 | Data & Probe Lead | TODO |
+| Nguyễn Thùy Lam | 2A202603632 | Infra & Sweep Lead |  phụ trách chạy main, tạo overlay, chạy stress và kiểm tra kỹ thuật trước khi nộp. |
+|Nguyễn Thị Hải Yến |  2A202603567 | Data & Probe Lead | TODO |
 
 ## 1. Dataset (BYOD)
 
