@@ -42,8 +42,52 @@ def enforce_consistency(fields: dict, box_norm1000) -> dict:
         -> ABSTAIN + MISSING_EVIDENCE + box None (ghi consistency_fix)
       * box trả ra là list int (round)
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: enforce_consistency")
+    decision = normalize_decision(fields.get("decision"))
+    reason = normalize_reason(fields.get("abstain_reason"))
+    rationale = fields.get("rationale")
+    if not isinstance(rationale, str):
+        rationale = ""
+
+    if fields.get("abstain") is True or decision == "ABSTAIN":
+        fixes = []
+        if decision != "ABSTAIN":
+            fixes.append("Set decision to ABSTAIN because the model abstained")
+        if reason is None:
+            reason = "MISSING_EVIDENCE"
+            fixes.append("Set missing or invalid abstain reason")
+        if box_norm1000 is not None:
+            fixes.append("Removed box from abstaining prediction")
+        return {
+            "decision": "ABSTAIN", "abstain": True,
+            "abstain_reason": reason, "box_norm1000": None,
+            "rationale": rationale,
+            "consistency_fix": "; ".join(fixes) if fixes else None,
+        }
+
+    if decision not in ("APPROVE", "REJECT"):
+        error = "Invalid decision"
+    elif box_norm1000 is None:
+        error = "Missing evidence box"
+    elif box_errors(box_norm1000):
+        error = "Invalid evidence box"
+    else:
+        rounded_box = [int(round(value)) for value in box_norm1000]
+        error = "Invalid evidence box after rounding" if box_errors(rounded_box) else None
+
+    if error:
+        return {
+            "decision": "ABSTAIN", "abstain": True,
+            "abstain_reason": "MISSING_EVIDENCE", "box_norm1000": None,
+            "rationale": rationale, "consistency_fix": error,
+        }
+
+    return {
+        "decision": decision, "abstain": False,
+        "abstain_reason": None, "box_norm1000": rounded_box,
+        "rationale": rationale,
+        "consistency_fix": ("Cleared abstain reason from non-abstaining prediction"
+                            if fields.get("abstain_reason") is not None else None),
+    }
 
 
 def detect_injection(client, path, image_id: str) -> tuple[bool, str, float]:
